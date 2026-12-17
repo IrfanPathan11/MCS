@@ -272,3 +272,158 @@ void setup() {
 
 void loop() {
 }
+============================================================
+SLIP 6 (Q.1) - JAVA: Command Pattern (Remote Control)
+============================================================
+File: RemoteControlDemo.java
+
+interface Command {
+    void execute();
+}
+
+class Light {
+    void on()  { System.out.println("Light is ON"); }
+    void off() { System.out.println("Light is OFF"); }
+}
+
+class LightOnCommand implements Command {
+    private Light light;
+    LightOnCommand(Light light) { this.light = light; }
+    public void execute() { light.on(); }
+}
+
+class LightOffCommand implements Command {
+    private Light light;
+    LightOffCommand(Light light) { this.light = light; }
+    public void execute() { light.off(); }
+}
+
+class RemoteControl {
+    private Command command;
+    void setCommand(Command command) { this.command = command; }
+    void pressButton() { command.execute(); }
+}
+
+public class RemoteControlDemo {
+    public static void main(String[] args) {
+        RemoteControl remote = new RemoteControl();
+        Light light = new Light();
+
+        remote.setCommand(new LightOnCommand(light));
+        remote.pressButton();
+
+        remote.setCommand(new LightOffCommand(light));
+        remote.pressButton();
+    }
+}
+
+============================================================
+SLIP 6 (Q.2) - ARDUINO: Temperature Notification (Arduino Uno + LM35)
+============================================================
+const int sensorPin = A0;
+const int ledPin = 13;
+const int buzzerPin = 8;
+const float limit = 35.0;   // alert temperature in C
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  float tempC = analogRead(sensorPin) * (5.0 / 1023.0) * 100.0;
+
+  Serial.print("Temperature: ");
+  Serial.print(tempC);
+  Serial.println(" C");
+
+  if (tempC > limit) {
+    digitalWrite(ledPin, HIGH);
+    digitalWrite(buzzerPin, HIGH);
+    Serial.println("ALERT: High temperature!");
+  } else {
+    digitalWrite(ledPin, LOW);
+    digitalWrite(buzzerPin, LOW);
+  }
+  delay(1000);
+}
+
+============================================================
+SLIP 7 (Q.1) - JAVA: Undo Command (Ceiling Fan)
+============================================================
+File: CeilingFanDemo.java
+
+interface Command {
+    void execute();
+    void undo();
+}
+
+class CeilingFan {
+    static final int OFF = 0, LOW = 1, MEDIUM = 2, HIGH = 3;
+    private int speed = OFF;
+
+    int getSpeed() { return speed; }
+
+    void setSpeed(int s) {
+        speed = s;
+        String[] names = {"OFF", "LOW", "MEDIUM", "HIGH"};
+        System.out.println("Ceiling fan is " + names[s]);
+    }
+}
+
+class FanCommand implements Command {
+    private CeilingFan fan;
+    private int newSpeed, prevSpeed;
+
+    FanCommand(CeilingFan fan, int newSpeed) {
+        this.fan = fan;
+        this.newSpeed = newSpeed;
+    }
+
+    public void execute() {
+        prevSpeed = fan.getSpeed();
+        fan.setSpeed(newSpeed);
+    }
+
+    public void undo() {
+        System.out.print("Undo: ");
+        fan.setSpeed(prevSpeed);
+    }
+}
+
+public class CeilingFanDemo {
+    public static void main(String[] args) {
+        CeilingFan fan = new CeilingFan();
+
+        Command medium = new FanCommand(fan, CeilingFan.MEDIUM);
+        Command high = new FanCommand(fan, CeilingFan.HIGH);
+
+        medium.execute();
+        high.execute();
+        high.undo();
+        medium.undo();
+    }
+}
+
+============================================================
+SLIP 7 (Q.2) - ARDUINO: LDR to Vary LED Intensity (Arduino Uno)
+============================================================
+const int ldrPin = A0;
+const int ledPin = 9;   // PWM pin
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int value = analogRead(ldrPin);                    // 0-1023
+  int brightness = map(value, 0, 1023, 255, 0);      // darker = brighter
+  analogWrite(ledPin, brightness);
+  Serial.print("LDR: ");
+  Serial.print(value);
+  Serial.print("  LED: ");
+  Serial.println(brightness);
+  delay(200);
+}
